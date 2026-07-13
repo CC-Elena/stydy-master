@@ -259,9 +259,9 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <div className="brand"><span className="brand-mark">M</span><div><strong>面试肌肉</strong><span>AI Coding · 科学训练助手</span></div></div>
+        <div className="brand"><span className="brand-mark">M</span><div><strong>面试肌肉</strong><span>AI Coding 学习与表达训练</span></div></div>
         <div className="today-goal">
-          <span>知识库已覆盖</span><strong>14 个专题 · 58 个知识点 · 39 道高频题</strong>
+          <span>知识库已覆盖</span><strong>14 个专题 / 58 个知识点 / 39 道高频题</strong>
           <div className="mini-progress"><i style={{ width: `${overall}%` }} /></div><b>{overall}%</b>
         </div>
         <button className="avatar" aria-label="个人训练进度">CC</button>
@@ -287,7 +287,7 @@ export default function Home() {
 
         <section className="lesson">
           <div className="lesson-header">
-            <div><span className="eyebrow">专题 {topic.order} · {topic.sections.length} 个知识点 · {topic.questions.length} 道面试题</span><h1>{topic.title}</h1><p>{topic.summary}</p></div>
+            <div><span className="eyebrow">专题 {topic.order} / {topic.sections.length} 个知识点 / {topic.questions.length} 道面试题</span><h1>{topic.title}</h1><p>{topic.summary}</p></div>
             <div className="mastery-ring" style={{ "--score": `${(progress[topic.id]?.mastery ?? 0) * 3.6}deg` } as React.CSSProperties}><span><strong>{progress[topic.id]?.mastery ?? 0}</strong><small>掌握度</small></span></div>
           </div>
 
@@ -346,7 +346,7 @@ export default function Home() {
                 </div>
 
                 {revealedEarly && referenceOpen && <div className="early-warning"><b>学习提醒</b><span>你在独立作答前查看了答案。本次计为学习，不计为掌握；稍后需要再次闭卷复测。</span></div>}
-                {referenceOpen && <div className="model-answer"><b>参考答案 · 学结构，不背逐字稿</b><RichText content={reference} /></div>}
+                {referenceOpen && <div className="model-answer"><b>参考答案：学结构，不背逐字稿</b><RichText content={reference} /></div>}
 
                 {submitted && (
                   <div className="score-result">
@@ -402,7 +402,7 @@ function ExerciseHeader({ stage, question, seconds, running, onTimer }: { stage:
   }[stage] ?? ["训练", question, ""];
   return (
     <>
-      <div className="training-meta"><span>{content[0]}</span><small>{stage === "speak" ? "建议开启语音输入" : "先答后看 · 即时反馈"}</small></div>
+      <div className="training-meta"><span>{content[0]}</span><small>{stage === "speak" ? "建议开启语音输入" : "先答后看，即时反馈"}</small></div>
       <div className={stage === "speak" ? "question-with-timer" : "question-block"}>
         {stage === "speak" && <button className={running ? "timer running" : "timer"} onClick={onTimer}><strong>{seconds}</strong><small>{running ? "点击暂停" : "点击计时"}</small></button>}
         <div><h2>{content[1]}</h2><p>{content[2]}</p></div>
