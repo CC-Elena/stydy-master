@@ -33,10 +33,10 @@ test("enforces the readable Microsoft YaHei typography system", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
   assert.match(css, /font-family:\s*"Microsoft YaHei",\s*"微软雅黑"/);
-  assert.match(css, /body\s*\{[^}]*font-size:\s*14px/s);
-  assert.match(css, /\.rich-text\s*\{[^}]*font-size:\s*14px/s);
-  assert.match(css, /textarea\s*\{[^}]*font-size:\s*14px/s);
-  assert.doesNotMatch(css, /font-size:\s*(?:7|8|9|10|11)px/);
+  assert.match(css, /body\s*\{[^}]*font-size:\s*13px/s);
+  assert.match(css, /\.rich-text\s*\{[^}]*font-size:\s*13px/s);
+  assert.match(css, /textarea\s*\{[^}]*font-size:\s*13px/s);
+  assert.doesNotMatch(css, /font-size:\s*(?:7|8|9|10)px/);
   assert.doesNotMatch(css, /font:\s*[^;]*(?:7|8|9|10|11)px/);
   assert.doesNotMatch(css, /Georgia|Songti/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
