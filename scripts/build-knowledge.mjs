@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const sourcePath = resolve(root, "content/AI_Coding核心知识与面试标准答案.md");
+const sourcePath = resolve(root, "content/AI_Coding核心知识与学习参考答案.md");
 const outputPath = resolve(root, "app/knowledge-data.ts");
 const source = readFileSync(sourcePath, "utf8").replace(/\r\n/g, "\n");
 
@@ -115,6 +115,6 @@ const topics = matches.slice(0, 14).map((match, index) => {
   };
 });
 
-const header = `// Generated from content/AI_Coding核心知识与面试标准答案.md\n// Run: node scripts/build-knowledge.mjs\n\n`;
+const header = `// Generated from content/AI_Coding核心知识与学习参考答案.md\n// Run: node scripts/build-knowledge.mjs\n\n`;
 writeFileSync(outputPath, `${header}export const knowledgeTopics = ${JSON.stringify(topics, null, 2)} as const;\n`);
-console.log(`Generated ${topics.length} topics, ${topics.reduce((sum, topic) => sum + topic.sections.length, 0)} sections, ${topics.reduce((sum, topic) => sum + topic.questions.length, 0)} interview questions.`);
+console.log(`Generated ${topics.length} topics, ${topics.reduce((sum, topic) => sum + topic.sections.length, 0)} sections, ${topics.reduce((sum, topic) => sum + topic.questions.length, 0)} learning questions.`);

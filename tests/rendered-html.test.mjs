@@ -20,11 +20,12 @@ test("server-renders the AI Coding learning product", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>面试肌肉｜AI Coding 面试冲刺训练<\/title>/);
+  assert.match(html, /<title>学习肌肉｜AI Coding 学习与表达训练<\/title>/);
   assert.match(html, /14 个专题 \/ 58 个知识点 \/ 39 道高频题/);
   assert.match(html, /系统全局认知/);
   assert.match(html, /主动回忆/);
   assert.match(html, /AI 表达教练/);
+  assert.doesNotMatch(html, /面试/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape/);
 });
 

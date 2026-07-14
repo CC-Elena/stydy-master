@@ -1,4 +1,4 @@
-// Generated from content/AI_Coding核心知识与面试标准答案.md
+// Generated from content/AI_Coding核心知识与学习参考答案.md
 // Run: node scripts/build-knowledge.mjs
 
 export const knowledgeTopics = [

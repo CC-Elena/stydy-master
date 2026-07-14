@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { knowledgeTopics } from "./knowledge-data";
 
-type Stage = "learn" | "recall" | "speak" | "interview" | "review";
+type Stage = "learn" | "recall" | "speak" | "challenge" | "review";
 type ProgressItem = { mastery: number; stage: number; attempts: number; nextReview?: string };
 type ProgressMap = Record<string, ProgressItem>;
 
@@ -11,7 +11,7 @@ const stages: { id: Stage; label: string; science: string }[] = [
   { id: "learn", label: "建立模型", science: "组块化" },
   { id: "recall", label: "主动回忆", science: "提取练习" },
   { id: "speak", label: "限时表达", science: "生成效应" },
-  { id: "interview", label: "高频问答", science: "变式练习" },
+  { id: "challenge", label: "核心问答", science: "变式练习" },
   { id: "review", label: "达标复测", science: "间隔复习" },
 ];
 
@@ -144,25 +144,32 @@ export default function Home() {
   const answeredQuestions = Math.min(topic.questions.length, progress[topic.id]?.attempts ?? 0);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("interview-muscle-progress-v2");
+    const saved = window.localStorage.getItem("learning-muscle-progress-v2")
+      ?? window.localStorage.getItem("interview-muscle-progress-v2");
     if (saved) {
-      try { setProgress((current) => ({ ...current, ...JSON.parse(saved) })); } catch { /* keep defaults */ }
+      try {
+        const parsed = JSON.parse(saved);
+        queueMicrotask(() => setProgress((current) => ({ ...current, ...parsed })));
+      } catch { /* keep defaults */ }
     }
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem("interview-muscle-progress-v2", JSON.stringify(progress));
+    window.localStorage.setItem("learning-muscle-progress-v2", JSON.stringify(progress));
   }, [progress]);
 
   useEffect(() => {
     if (!running || seconds <= 0) return;
-    const timer = window.setInterval(() => setSeconds((value) => value - 1), 1000);
-    return () => window.clearInterval(timer);
+    const timer = window.setTimeout(() => {
+      if (seconds <= 1) {
+        setSeconds(0);
+        setRunning(false);
+      } else {
+        setSeconds(seconds - 1);
+      }
+    }, 1000);
+    return () => window.clearTimeout(timer);
   }, [running, seconds]);
-
-  useEffect(() => {
-    if (seconds === 0) setRunning(false);
-  }, [seconds]);
 
   function resetExercise() {
     setAnswer("");
@@ -246,7 +253,7 @@ export default function Home() {
   }
 
   function advance() {
-    if (stage === "interview" && questionIndex < topic.questions.length - 1) {
+    if (stage === "challenge" && questionIndex < topic.questions.length - 1) {
       setQuestionIndex((value) => value + 1);
       resetExercise();
       return;
@@ -259,7 +266,7 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <div className="brand"><span className="brand-mark">M</span><div><strong>面试肌肉</strong><span>AI Coding 学习与表达训练</span></div></div>
+        <div className="brand"><span className="brand-mark">L</span><div><strong>学习肌肉</strong><span>AI Coding 学习与表达训练</span></div></div>
         <div className="today-goal">
           <span>知识库已覆盖</span><strong>14 个专题 / 58 个知识点 / 39 道高频题</strong>
           <div className="mini-progress"><i style={{ width: `${overall}%` }} /></div><b>{overall}%</b>
@@ -287,7 +294,7 @@ export default function Home() {
 
         <section className="lesson">
           <div className="lesson-header">
-            <div><span className="eyebrow">专题 {topic.order} / {topic.sections.length} 个知识点 / {topic.questions.length} 道面试题</span><h1>{topic.title}</h1><p>{topic.summary}</p></div>
+            <div><span className="eyebrow">专题 {topic.order} / {topic.sections.length} 个知识点 / {topic.questions.length} 道练习题</span><h1>{topic.title}</h1><p>{topic.summary}</p></div>
             <div className="mastery-ring" style={{ "--score": `${(progress[topic.id]?.mastery ?? 0) * 3.6}deg` } as React.CSSProperties}><span><strong>{progress[topic.id]?.mastery ?? 0}</strong><small>掌握度</small></span></div>
           </div>
 
@@ -305,7 +312,7 @@ export default function Home() {
             {stage === "learn" ? (
               <>
                 <div className="training-meta"><span>先预测，再学习</span><small>避免“看懂了就是学会了”的错觉</small></div>
-                <h2>阅读前，你能向面试官讲清这个专题吗？</h2>
+                <h2>阅读前，你能用自己的语言讲清这个专题吗？</h2>
                 <div className="confidence-row">
                   {[0, 1, 2, 3].map((value) => <button key={value} className={confidence === value ? "selected" : ""} onClick={() => setConfidence(value)}><strong>{value}</strong><span>{["完全不会", "有印象", "能讲大概", "可以追问"][value]}</span></button>)}
                 </div>
@@ -325,7 +332,7 @@ export default function Home() {
 
             {stage !== "learn" && (
               <>
-                {stage === "interview" && topic.questions.length > 1 && (
+                {stage === "challenge" && topic.questions.length > 1 && (
                   <div className="question-tabs">{topic.questions.map((_, index) => <button key={index} className={questionIndex === index ? "active" : index < answeredQuestions ? "done" : ""} onClick={() => { setQuestionIndex(index); resetExercise(); }}>Q{index + 1}</button>)}</div>
                 )}
 
@@ -334,7 +341,7 @@ export default function Home() {
                   <button className={listening ? "voice-button listening" : "voice-button"} onClick={startSpeech}><i>{listening ? "■" : "●"}</i>{listening ? "结束语音" : "语音转文字"}</button>
                 </div>
                 {speechMessage && <p className="speech-message">{speechMessage}</p>}
-                <textarea value={answer} onChange={(event) => { setAnswer(event.target.value); setSubmitted(false); }} placeholder={stage === "recall" ? "不看资料，写出你记得的核心结论、流程、风险和指标……" : "像真正面试一样完整回答。可以直接说，系统会转成文字……"} />
+                <textarea value={answer} onChange={(event) => { setAnswer(event.target.value); setSubmitted(false); }} placeholder={stage === "recall" ? "不看资料，写出你记得的核心结论、流程、风险和指标……" : "尝试完整、专业地回答。可以直接说，系统会转成文字……"} />
 
                 <div className="keyword-row">
                   {topic.keywords.map((word) => <span key={word} className={answer.includes(word) ? "hit" : ""}>{answer.includes(word) ? "✓ " : ""}{word}</span>)}
@@ -362,7 +369,7 @@ export default function Home() {
               {stage === "learn" ? (
                 <button className="primary-button" onClick={() => sectionIndex < topic.sections.length - 1 ? setSectionIndex((value) => value + 1) : chooseStage("recall")}>{sectionIndex < topic.sections.length - 1 ? "下一个知识点" : "开始闭卷回忆"} <b>→</b></button>
               ) : (
-                <button className="primary-button" disabled={!submitted} onClick={advance}>{stage === "interview" && questionIndex < topic.questions.length - 1 ? "下一道面试题" : stage === "review" ? "完成专题" : "进入下一阶段"} <b>→</b></button>
+                <button className="primary-button" disabled={!submitted} onClick={advance}>{stage === "challenge" && questionIndex < topic.questions.length - 1 ? "下一道练习题" : stage === "review" ? "完成专题" : "进入下一阶段"} <b>→</b></button>
               )}
             </div>
           </div>
@@ -383,21 +390,21 @@ export default function Home() {
             ].map(([label, passed]) => <p key={String(label)} className={passed ? "passed" : ""}><i>{passed ? "✓" : "·"}</i><span>{label}</span></p>)}
           </div>
 
-          <div className="coverage-card"><h3>本专题内容</h3><p><strong>{topic.sections.length}</strong><span>知识点</span></p><p><strong>{topic.questions.length}</strong><span>标准面试题</span></p><p><strong>{answeredQuestions}</strong><span>已回答</span></p></div>
+          <div className="coverage-card"><h3>本专题内容</h3><p><strong>{topic.sections.length}</strong><span>知识点</span></p><p><strong>{topic.questions.length}</strong><span>核心练习题</span></p><p><strong>{answeredQuestions}</strong><span>已回答</span></p></div>
 
           <div className="coach-note"><b>推荐表达骨架</b><p>一句话结论 → 三个关键机制 → 最大风险 → 如何验证。遇到不会的问题：承认边界 → 迁移已有理解 → 给出调查验证路径。</p></div>
-          <div className="science-note"><b>为什么不能只阅读？</b><p>阅读产生的是“熟悉感”，面试需要的是无提示提取。主动回忆和限时表达会更困难，但正是这种困难让知识在需要时能够被调用。</p></div>
+          <div className="science-note"><b>为什么不能只阅读？</b><p>阅读产生的是“熟悉感”，真正掌握需要能够无提示提取。主动回忆和限时表达会更困难，但正是这种困难让知识在需要时能够被调用。</p></div>
         </aside>
       </div>
     </main>
   );
 }
 
-function ExerciseHeader({ stage, question, seconds, running, onTimer }: { stage: Stage; question: string; seconds: number; running: boolean; onTimer: () => void }) {
+function ExerciseHeader({ stage, question, seconds, running, onTimer }: { stage: Exclude<Stage, "learn">; question: string; seconds: number; running: boolean; onTimer: () => void }) {
   const content = {
     recall: ["闭卷主动回忆", "不看资料，重建这个专题的知识骨架", "先写出结论、流程、风险和指标。答不完整没关系，主动提取本身就是训练。"],
     speak: ["90 秒专业表达", question, "先给一句话结论，再展开关键机制；避免概念堆叠和过长铺垫。"],
-    interview: ["高频面试题", question, "按照真实面试作答。提交后与标准答案比较，并继续完成本专题全部问题。"],
+    challenge: ["核心练习题", question, "按照真实应用场景作答。提交后与参考答案比较，并继续完成本专题全部问题。"],
     review: ["闭卷达标复测", question, "只有未提前查看答案且得分达到 70，才计为掌握并进入间隔复习。"],
   }[stage] ?? ["训练", question, ""];
   return (
